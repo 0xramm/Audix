@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T00:00:00Z",
+  "title": "Design System: Audix",
+  "extensions": {
+    "colorMeta": {
+      "grape": { "role": "primary", "displayName": "Console Grape", "canonical": "#7a3fe0", "tonalRamp": ["#24104a", "#3d1b91", "#5a28b8", "#6c31d6", "#7a3fe0", "#8c55ee", "#ad88fb", "#e4daf6"] },
+      "grape-deep": { "role": "primary", "displayName": "Deep Grape", "canonical": "#5a28b8", "tonalRamp": ["#1e0b45", "#2f1470", "#421d94", "#5a28b8", "#7445cf", "#9671e0", "#bfa8ee", "#ebe2fa"] },
+      "grape-ink": { "role": "primary", "displayName": "Grape Ink", "canonical": "#2a1650", "tonalRamp": ["#120826", "#1d0f3a", "#2a1650", "#3d2470", "#58408f", "#7d6aad", "#aa9dcc", "#e1dbee"] },
+      "lime": { "role": "secondary", "displayName": "Live Lime", "canonical": "#c8f542", "tonalRamp": ["#1e2900", "#2b3a00", "#4a6300", "#7a9e12", "#a8d32a", "#c8f542", "#dcf98a", "#f2fdd2"] },
+      "lime-ink": { "role": "secondary", "displayName": "Lime Ink", "canonical": "#2b3a00", "tonalRamp": ["#141c00", "#2b3a00", "#435800", "#5d7a00", "#7f9f1c", "#a5c25a", "#cbdc9f", "#eef4dd"] },
+      "lilac-wave": { "role": "secondary", "displayName": "Wave Lilac", "canonical": "#b89bff", "tonalRamp": ["#2a1760", "#43289a", "#6340d0", "#8a6af0", "#b89bff", "#ccb7ff", "#e0d4ff", "#f3eeff"] },
+      "red": { "role": "tertiary", "displayName": "Hang-up Red", "canonical": "#e5484d", "tonalRamp": ["#3b0a0d", "#6e0a14", "#8a1520", "#b8282f", "#e5484d", "#ef6f73", "#ffb3b5", "#ffe8e8"] },
+      "ink": { "role": "neutral", "displayName": "Console Ink", "canonical": "#1a1230", "tonalRamp": ["#0a041e", "#1a1230", "#2e2548", "#463c62", "#625878", "#8a8299", "#b9b3c4", "#e9e6ef"] },
+      "window-ink": { "role": "neutral", "displayName": "Window Ink", "canonical": "#150d2a", "tonalRamp": ["#08041a", "#150d2a", "#251a42", "#3a2d5c", "#554878", "#7e7398", "#b0a8c2", "#e6e2ee"] },
+      "muted": { "role": "neutral", "displayName": "Muted Plum", "canonical": "#625878", "tonalRamp": ["#1f1a2a", "#352d45", "#4a4160", "#625878", "#7f7693", "#a29ab2", "#c9c3d4", "#eeebf2"] },
+      "white": { "role": "neutral", "displayName": "White", "canonical": "#ffffff", "tonalRamp": ["#d6cde6", "#dcd2ee", "#e4daf6", "#ebe3f9", "#f3edfc", "#f8f4ff", "#fcfaff", "#ffffff"] },
+      "lilac": { "role": "neutral", "displayName": "Lilac Ply", "canonical": "#f3edfc", "tonalRamp": ["#5a4c78", "#8070a0", "#a898c8", "#cbbcea", "#e4daf6", "#f3edfc", "#f8f4ff", "#fdfbff"] },
+      "lilac-line": { "role": "neutral", "displayName": "Lilac Line", "canonical": "#e4daf6", "tonalRamp": ["#4a3d68", "#6f6090", "#9a8bbd", "#cbbcea", "#d6cde6", "#e4daf6", "#f3edfc", "#fbf9fe"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "The friend's name on the grape panel; the one large text per view." },
+      "headline": { "displayName": "Headline", "purpose": "Caller's name in the incoming-call ring." },
+      "title": { "displayName": "Title", "purpose": "List group heads and settings group titles." },
+      "body": { "displayName": "Body", "purpose": "Rows, buttons (600), settings labels (600)." },
+      "body-small": { "displayName": "Body Small", "purpose": "Row secondary lines, hints, status line, notices." },
+      "label": { "displayName": "Label", "purpose": "Tab labels, tags, window labels." },
+      "numeric": { "displayName": "Numeric", "purpose": "Martian Mono for digits only: timer, ping, packet counts, slider readouts." }
+    },
+    "shadows": [
+      { "name": "plastic-panel", "value": "inset 0 1.5px 0 rgb(255 255 255 / .78), inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 -2px 0 rgb(30 8 80 / .42), inset 0 -22px 36px rgb(40 12 96 / .32), 0 16px 30px -12px rgb(70 30 150 / .55)", "purpose": "The translucent grape plastic: stage, incoming ring, live card, call bar." },
+      { "name": "recessed-window", "value": "inset 0 2px 10px rgb(0 0 0 / .7), 0 0 0 4px rgb(36 12 88 / .5), 0 0 0 5px rgb(255 255 255 / .3)", "purpose": "The ink waveform window set into the panel." },
+      { "name": "key-primary", "value": "inset 0 -2px 0 rgb(90 40 184 / .2), 0 7px 16px -7px rgb(20 6 50 / .6)", "purpose": "Moulded primary key on the panel." },
+      { "name": "key-danger", "value": "inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(110 10 20 / .3), 0 7px 16px -7px rgb(120 20 30 / .65)", "purpose": "Moulded red key." },
+      { "name": "toast", "value": "0 12px 30px -8px rgb(26 18 48 / .5)", "purpose": "Error toast, the only lifted object on white." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(.2, .8, .3, 1)", "purpose": "All state transitions: key press, switch knob, panel tint, window height." },
+      { "name": "press", "value": "transform .12s", "purpose": "Keys drop 1px; icon buttons scale to .92." },
+      { "name": "panel-tint", "value": "background .5s", "purpose": "Stage tints from grape to deep ink-purple when live." },
+      { "name": "rise", "value": "translateY(14px) scale(.98) to rest, .25s", "purpose": "Incoming-call ring entrance over a .15s scrim fade." },
+      { "name": "reduced-motion", "value": "animation: none; transition: none", "purpose": "All motion removed under prefers-reduced-motion." }
+    ],
+    "breakpoints": [
+      { "name": "short-window", "value": "max-height: 580px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Grape Panel",
+      "kind": "card",
+      "refersTo": "grape-panel",
+      "description": "The signature translucent plastic panel holding the call, with the recessed ink waveform window.",
+      "html": "<div class=\"ds-panel\"><div class=\"ds-panel-top\"><span class=\"ds-mark-on\"></span><span>Online · direct · 18 ms</span><span class=\"ds-timer\">0:01</span></div><h1 class=\"ds-panel-name\">desk-pc</h1><div class=\"ds-window\"></div></div>",
+      "css": ".ds-panel { position: relative; color: #fff; padding: 16px; border-radius: 26px; background: linear-gradient(180deg, rgb(255 255 255 / .24) 0, rgb(255 255 255 / 0) 30%), radial-gradient(125% 95% at 50% 40%, #ad88fb 0%, #8c55ee 34%, #6c31d6 68%, #4a1ea8 100%); box-shadow: inset 0 1.5px 0 rgb(255 255 255 / .78), inset 0 0 0 1px rgb(255 255 255 / .2), inset 0 -2px 0 rgb(30 8 80 / .42), inset 0 -22px 36px rgb(40 12 96 / .32), 0 16px 30px -12px rgb(70 30 150 / .55); font-family: 'Onest Variable', system-ui, sans-serif; width: 340px; } .ds-panel-top { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: #f1eaff; } .ds-panel-top span:nth-child(2) { flex: 1; } .ds-mark-on { width: 10px; height: 10px; border-radius: 50%; background: #c8f542; border: 1.5px solid #1a1230; } .ds-timer { font-family: 'Martian Mono Variable', monospace; font-size: 13px; padding: 3px 9px; border-radius: 99px; background: rgb(10 4 30 / .35); color: #c8f542; } .ds-panel-name { margin: 4px 0 0; text-align: center; font-size: 30px; font-weight: 680; letter-spacing: -.025em; } .ds-window { margin-top: 14px; height: 104px; border-radius: 16px; background: #150d2a; box-shadow: inset 0 2px 10px rgb(0 0 0 / .7), 0 0 0 4px rgb(36 12 88 / .5), 0 0 0 5px rgb(255 255 255 / .3); }"
+    },
+    {
+      "name": "Primary Key",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Moulded white key with deep grape label; Call and Accept.",
+      "html": "<button class=\"ds-btn-primary\">Accept</button>",
+      "css": ".ds-btn-primary { height: 46px; padding: 0 18px; border: 0; border-radius: 99px; font: 600 13.5px 'Onest Variable', system-ui, sans-serif; background: linear-gradient(180deg, #fff, #f2ecfe); color: #5a28b8; box-shadow: inset 0 -2px 0 rgb(90 40 184 / .2), 0 7px 16px -7px rgb(20 6 50 / .6); cursor: pointer; transition: transform .12s cubic-bezier(.2,.8,.3,1), box-shadow .15s, background .15s; } .ds-btn-primary:hover { background: linear-gradient(180deg, #fff, #f8f4ff); } .ds-btn-primary:active { transform: translateY(1px); box-shadow: inset 0 -1px 0 rgb(90 40 184 / .16), 0 3px 8px -4px rgb(20 6 50 / .6); } .ds-btn-primary:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Key",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Moulded red key for Hang up, Decline, Cancel only.",
+      "html": "<button class=\"ds-btn-danger\">Hang up</button>",
+      "css": ".ds-btn-danger { height: 46px; padding: 0 18px; border: 0; border-radius: 99px; font: 600 13.5px 'Onest Variable', system-ui, sans-serif; background: linear-gradient(180deg, #ef5a5f, #d93c43); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .35), inset 0 -2px 0 rgb(110 10 20 / .3), 0 7px 16px -7px rgb(120 20 30 / .65); cursor: pointer; transition: transform .12s cubic-bezier(.2,.8,.3,1), background .15s; } .ds-btn-danger:hover { background: linear-gradient(180deg, #f2686d, #e0464c); } .ds-btn-danger:active { transform: translateY(1px); } .ds-btn-danger:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Small white pill with lilac-line stroke for actions on the white ground.",
+      "html": "<button class=\"ds-btn-ghost\">Use</button>",
+      "css": ".ds-btn-ghost { height: 32px; padding: 0 13px; border: 0; border-radius: 99px; font: 600 12.5px 'Onest Variable', system-ui, sans-serif; background: #fff; color: #5a28b8; box-shadow: inset 0 0 0 1.5px #e4daf6; cursor: pointer; transition: background .15s; } .ds-btn-ghost:hover { background: #f3edfc; } .ds-btn-ghost:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; }"
+    },
+    {
+      "name": "Machine Row",
+      "kind": "custom",
+      "refersTo": "list-row",
+      "description": "Mark, name, muted status, optional Live tag; lilac when selected.",
+      "html": "<button class=\"ds-row ds-row-sel\"><span class=\"ds-mark-on\"></span><span class=\"ds-row-main\"><b>desk-pc</b><small>Online · direct</small></span><span class=\"ds-tag\">On call</span></button>",
+      "css": ".ds-row { width: 320px; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; border: 0; border-radius: 14px; background: none; text-align: left; color: #1a1230; font: 450 13.5px/1.45 'Onest Variable', system-ui, sans-serif; cursor: pointer; transition: background .15s; } .ds-row:hover, .ds-row-sel { background: #f3edfc; } .ds-row:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; } .ds-mark-on { width: 10px; height: 10px; flex: none; border-radius: 50%; background: #c8f542; border: 1.5px solid #1a1230; } .ds-row-main { flex: 1; display: grid; } .ds-row-main b { font-weight: 600; } .ds-row-main small { color: #625878; font-size: 12px; } .ds-tag { display: inline-flex; align-items: center; height: 22px; padding: 0 9px; border-radius: 99px; background: #1a1230; color: #c8f542; font-size: 11px; font-weight: 600; }"
+    },
+    {
+      "name": "Switch",
+      "kind": "input",
+      "refersTo": "switch",
+      "description": "Grape when a setting is on; the live variant goes lime with an ink knob.",
+      "html": "<button class=\"ds-switch\" role=\"switch\" aria-checked=\"true\"><span></span></button> <button class=\"ds-switch ds-switch-live\" role=\"switch\" aria-checked=\"true\"><span></span></button>",
+      "css": ".ds-switch { width: 42px; height: 26px; position: relative; border: 0; border-radius: 99px; background: #d6cde6; cursor: pointer; transition: background .2s; } .ds-switch span { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(26 18 48 / .3); transition: transform .22s cubic-bezier(.2,.8,.3,1); } .ds-switch[aria-checked='true'] { background: #7a3fe0; } .ds-switch[aria-checked='true'] span { transform: translateX(16px); } .ds-switch-live[aria-checked='true'] { background: #c8f542; } .ds-switch-live[aria-checked='true'] span { background: #1a1230; } .ds-switch:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; }"
+    },
+    {
+      "name": "IP Field",
+      "kind": "input",
+      "refersTo": "ip-input",
+      "description": "Lilac pill wrapping a borderless input and a small ghost key; grape ring on focus.",
+      "html": "<label class=\"ds-ip\"><input placeholder=\"Or enter an IP, e.g. 100.64.0.2\"><button>Use</button></label>",
+      "css": ".ds-ip { width: 320px; display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 14px; border-radius: 99px; background: #f3edfc; font: 450 13.5px 'Onest Variable', system-ui, sans-serif; } .ds-ip:focus-within { box-shadow: 0 0 0 2px #7a3fe0; } .ds-ip input { flex: 1; min-width: 0; height: 32px; border: 0; outline: 0; background: none; font: inherit; color: #1a1230; } .ds-ip input::placeholder { color: #625878; } .ds-ip button { height: 32px; padding: 0 13px; border: 0; border-radius: 99px; background: #fff; color: #5a28b8; box-shadow: inset 0 0 0 1.5px #e4daf6; font: 600 12.5px inherit; cursor: pointer; }"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tabs",
+      "description": "Three-tab foot: line icon over label, deep grape when active, lime dot for live.",
+      "html": "<nav class=\"ds-tabs\"><button class=\"ds-on\"><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z\"/></svg>Call</button><button><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\"><path d=\"M9 18V5l12-2v13\"/><circle cx=\"6\" cy=\"18\" r=\"3\"/><circle cx=\"18\" cy=\"16\" r=\"3\"/></svg>Stream</button><button><svg width=\"19\" height=\"19\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\"><circle cx=\"12\" cy=\"12\" r=\"3\"/><circle cx=\"12\" cy=\"12\" r=\"8\"/></svg>Settings</button></nav>",
+      "css": ".ds-tabs { width: 360px; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid #e4daf6; padding: 4px 8px 6px; background: #fff; } .ds-tabs button { display: grid; justify-items: center; gap: 2px; padding: 7px 0 5px; border: 0; border-radius: 12px; background: none; font: 600 11.5px 'Onest Variable', system-ui, sans-serif; color: #625878; cursor: pointer; transition: color .15s, background .15s; } .ds-tabs button:hover { background: #f3edfc; color: #1a1230; } .ds-tabs button.ds-on { color: #5a28b8; } .ds-tabs button:focus-visible { outline: 2px solid #7a3fe0; outline-offset: 2px; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Atomic Purple",
+    "overview": "Audix is a small tray utility built like a 1998-2000 translucent console: a white ground, and on it one frosted grape plastic panel you can see into. The panel holds the call. Inside it, a deep ink window shows the line as live waveforms, lime for you and lilac for the friend, mirrored around a centre rule. Everything outside the panel stays on plain white and soft lilac so the plastic is the only object with mass.\n\nThe window is compact (400x680, minimum 360x520) and light only. Density is that of a phone utility: one large name, short rows, pill controls, a three-tab foot. Colour carries state, not decoration: lime means something is live right now, grape means a setting or an available path, red means ending something.",
+    "keyCharacteristics": [
+      "One translucent grape panel per view (the stage, the incoming-call ring, the live stream card, the call bar), never a second competing object.",
+      "Two plies only on the white ground: white and lilac.",
+      "Lime is reserved for what is live: your waveform, the call timer, live tags, live switches, the tab dot.",
+      "States are marks: filled lime dot = live, grape hairline ring = available, filled grape = setting on, faint ring = idle, struck name = offline.",
+      "Onest for every word, Martian Mono only for numbers.",
+      "Controls on the panel are moulded keys: inset bevel plus a soft drop, pressing down 1px."
+    ],
+    "rules": [
+      { "name": "The Lime Means Live Rule", "body": "Lime appears only on something that is sending or receiving right now, or a call waiting to be answered. A setting that is merely on is grape.", "section": "colors" },
+      { "name": "The Two Plies Rule", "body": "Off the panel there are two surfaces, white and lilac. No third grey, no card shadows on white.", "section": "colors" },
+      { "name": "The Mono Is For Numbers Rule", "body": "Martian Mono sets digits only. Words, even inside the timer pill when it shows text, stay in Onest.", "section": "typography" },
+      { "name": "The Moulded Not Stamped Rule", "body": "Keys are moulded: inset bevel plus a soft, blurred drop. Never a hard offset shadow.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do keep one grape plastic object per view and put the live thing inside it.",
+      "Do use lime only for what is live, grape for settings that are on.",
+      "Do express state with marks (lime dot, grape ring, struck name) before adding words.",
+      "Do set every number in Martian Mono with tabular figures.",
+      "Do keep controls as pills with inset bevel and soft drop; press down 1px.",
+      "Do honour reduced motion: the build drops all animation and transitions under `prefers-reduced-motion`."
+    ],
+    "donts": [
+      "Don't add a third surface colour or shadowed cards on the white ground.",
+      "Don't use hard offset shadows on keys or cards.",
+      "Don't introduce a dark theme; the window is light only.",
+      "Don't set words in the mono face or numbers in Onest.",
+      "Don't use red for anything except ending or declining a call and the no-audio warning."
+    ]
+  }
+}

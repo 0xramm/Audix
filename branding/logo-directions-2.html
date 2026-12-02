@@ -1,0 +1,140 @@
+<!doctype html><html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: Onest; src: url(onest.woff2) format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1600px; background: #f6f2fd; font-family: Onest, sans-serif; color: #1a1230; padding: 56px 56px 48px; }
+header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 36px; }
+header h1 { font-size: 30px; font-weight: 700; letter-spacing: -.02em; }
+header p { font-size: 15px; color: #625878; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.card { background: #fff; border-radius: 28px; padding: 28px; display: grid; gap: 22px; box-shadow: 0 1px 0 #e4daf6, 0 18px 40px -24px rgb(70 30 150 / .35); }
+.card.wide { grid-column: span 1; }
+.top { display: flex; justify-content: space-between; align-items: center; }
+.num { font-size: 13px; font-weight: 700; color: #7a3fe0; background: #f3edfc; border-radius: 99px; padding: 4px 11px; }
+.name { font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+.idea { font-size: 13.5px; color: #625878; line-height: 1.45; min-height: 40px; }
+.stage { display: flex; align-items: center; gap: 28px; padding: 22px; border-radius: 20px; background: #faf8fe; }
+.tile { width: 112px; height: 112px; flex: none; }
+.lockup { display: flex; align-items: center; gap: 14px; }
+.lockup svg { width: 64px; height: 64px; margin: -6px; }
+.word { font-size: 40px; font-weight: 680; letter-spacing: -.035em; line-height: 1; }
+.row { display: flex; align-items: center; gap: 18px; }
+.chip { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; }
+.chip.dark { background: #1a1230; color: #fff; }
+.chip.light { background: #fff; box-shadow: inset 0 0 0 1.5px #e4daf6; }
+.chip svg { width: 32px; height: 32px; margin: -3px; }
+.chip span { font-size: 19px; font-weight: 680; letter-spacing: -.03em; }
+.fav { display: flex; gap: 10px; align-items: end; margin-left: auto; }
+.fav svg:nth-child(1) { width: 32px; height: 32px; } .fav svg:nth-child(2) { width: 20px; height: 20px; } .fav svg:nth-child(3) { width: 16px; height: 16px; }
+.palette { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 4px; font-size: 13px; color: #625878; }
+.sw { width: 22px; height: 22px; border-radius: 7px; box-shadow: inset 0 0 0 1px rgb(0 0 0 / .08); }
+footer { margin-top: 22px; display: flex; justify-content: space-between; align-items: center; }
+</style></head><body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a68f3"/><stop offset="1" stop-color="#5a28b8"/></linearGradient>
+
+    <!-- 6 Lens: two circles (two PCs), the shared space between them is the call -->
+    <symbol id="m6" viewBox="0 0 64 64">
+      <path d="M32 19.31 A15 15 0 0 1 32 44.69 A15 15 0 0 1 32 19.31 Z" fill="var(--accent)"/>
+      <circle cx="24" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="4"/>
+      <circle cx="40" cy="32" r="15" fill="none" stroke="currentColor" stroke-width="4"/>
+    </symbol>
+
+    <!-- 7 Equalizer A: level bars that make the letter A -->
+    <symbol id="m7" viewBox="0 0 64 64">
+      <rect x="13" y="37" width="6" height="14" rx="3" fill="currentColor"/>
+      <rect x="22" y="25" width="6" height="11" rx="3" fill="currentColor"/>
+      <rect x="22" y="40" width="6" height="11" rx="3" fill="var(--accent)"/>
+      <rect x="31" y="13" width="6" height="23" rx="3" fill="currentColor"/>
+      <rect x="31" y="40" width="6" height="11" rx="3" fill="var(--accent)"/>
+      <rect x="40" y="25" width="6" height="11" rx="3" fill="currentColor"/>
+      <rect x="40" y="40" width="6" height="11" rx="3" fill="var(--accent)"/>
+      <rect x="49" y="37" width="6" height="14" rx="3" fill="currentColor"/>
+    </symbol>
+
+    <!-- 8 Exchange: two signals crossing, which also makes the x of Audix -->
+    <symbol id="m8" viewBox="0 0 64 64">
+      <path d="M14 46 C 30 46, 34 18, 50 18" fill="none" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+      <path d="M14 18 C 30 18, 34 46, 50 46" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+    </symbol>
+
+    <!-- 9 Voice a: a geometric lowercase a with a sound wave through its bowl -->
+    <symbol id="m9" viewBox="0 0 64 64">
+      <circle cx="28" cy="35" r="13.5" fill="none" stroke="currentColor" stroke-width="5"/>
+      <rect x="41" y="17" width="6" height="32" rx="3" fill="currentColor"/>
+      <path d="M20 35 q2.7 -6 5.3 0 t5.3 0 t5.3 0" fill="none" stroke="var(--accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+
+    <!-- 10 Dialogue: two halves of one circle, a gap between them: you, them, the line -->
+    <symbol id="m10" viewBox="0 0 64 64">
+      <path d="M29.5 13 A19 19 0 0 0 29.5 51 Z" fill="currentColor"/>
+      <path d="M34.5 13 A19 19 0 0 1 34.5 51 Z" fill="var(--accent)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header>
+  <h1>Audix — logo directions, round 2</h1>
+  <p>No lime. Two tones of purple only: white + lilac on the tile, grape + deep grape on light, ink when it must be one colour.</p>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<template id="glance">
+  <article class="card">
+    <div class="top"><span class="name">At real size</span><span class="num">compare</span></div>
+    <p class="idea">How each tile reads on the taskbar and in the Start menu, where you'll actually see it.</p>
+    <div class="stage" style="justify-content:space-between">__TILES__</div>
+    <div class="row" style="background:#1a1230;border-radius:16px;padding:10px 14px;gap:14px;justify-content:center">__BAR__</div>
+  </article>
+</template>
+<template id="t">
+  <article class="card">
+    <div class="top"><span class="name"></span><span class="num"></span></div>
+    <p class="idea"></p>
+    <div class="stage">
+      <svg class="tile" viewBox="0 0 112 112"><rect width="112" height="112" rx="28" fill="url(#g)"/><rect x=".75" y=".75" width="110.5" height="110.5" rx="27.25" fill="none" stroke="rgb(255 255 255 / .28)" stroke-width="1.5"/><use x="12" y="12" width="88" height="88" style="color:#fff;--accent:#cdb6fb" /></svg>
+      <div class="lockup"><svg viewBox="0 0 64 64" style="color:#7a3fe0;--accent:#2a1650"><use width="64" height="64"/></svg><span class="word">Audix</span></div>
+    </div>
+    <div class="row">
+      <div class="chip dark"><svg viewBox="0 0 64 64" style="color:#fff;--accent:#b89bff"><use width="64" height="64"/></svg><span>Audix</span></div>
+      <div class="chip light"><svg viewBox="0 0 64 64" style="color:#1a1230;--accent:#1a1230"><use width="64" height="64"/></svg><span>Audix</span></div>
+      <div class="fav">
+        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="url(#g)"/><use x="6" y="6" width="52" height="52" style="color:#fff;--accent:#cdb6fb"/></svg>
+        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="url(#g)"/><use x="4" y="4" width="56" height="56" style="color:#fff;--accent:#cdb6fb"/></svg>
+        <svg viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="url(#g)"/><use x="3" y="3" width="58" height="58" style="color:#fff;--accent:#cdb6fb"/></svg>
+      </div>
+    </div>
+  </article>
+</template>
+
+<footer>
+  <div class="palette"><span class="sw" style="background:#7a3fe0"></span><span class="sw" style="background:#5a28b8"></span><span class="sw" style="background:#cdb6fb"></span><span class="sw" style="background:#2a1650"></span><span class="sw" style="background:#1a1230"></span><span class="sw" style="background:#f3edfc"></span>&nbsp; Each card: app tile · horizontal lockup · on dark · one-colour · 32 / 20 / 16 px</div>
+</footer>
+
+<script>
+const L = [
+  ["6", "Lens", "Two rings for the two PCs; the space they share is filled. The call is the overlap, nothing in between."],
+  ["7", "Equalizer A", "Level bars arranged into the letter A, the crossbar cut through them. Name and sound in one shape."],
+  ["8", "Exchange", "Two signals crossing paths, one each way. It also draws the x in Audix, so it pairs tightly with the wordmark."],
+  ["9", "Voice a", "A geometric lowercase a with a sound wave running through its bowl. Friendly and approachable, very SaaS."],
+  ["10", "Dialogue", "One circle split into two halves with a gap: you, them, and the direct line between. The calmest, most iconic of the set."],
+];
+const g = document.getElementById("grid"), t = document.getElementById("t");
+for (const [n, name, idea] of L) {
+  const c = t.content.cloneNode(true);
+  c.querySelector(".num").textContent = n;
+  c.querySelector(".name").textContent = name;
+  c.querySelector(".idea").textContent = idea;
+  c.querySelectorAll("use").forEach(u => u.setAttribute("href", "#m" + n));
+  g.appendChild(c);
+}
+const tile = (n, px) => `<span style="display:grid;justify-items:center;gap:6px"><svg viewBox="0 0 64 64" width="${px}" height="${px}"><rect width="64" height="64" rx="16" fill="url(#g)"/><use href="#m${n}" x="6" y="6" width="52" height="52" style="color:#fff;--accent:#cdb6fb"/></svg>${px > 30 ? `<b style="font-size:13px;color:#625878">${n}</b>` : ""}</span>`;
+const h = document.getElementById("glance").innerHTML
+  .replace("__TILES__", [6,7,8,9,10].map(n => tile(n, 60)).join(""))
+  .replace("__BAR__", [6,7,8,9,10].map(n => tile(n, 26)).join(""));
+g.insertAdjacentHTML("beforeend", h);
+</script>
+</body></html>
