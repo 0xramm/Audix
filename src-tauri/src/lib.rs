@@ -177,17 +177,34 @@ fn refresh(core: C) {
     core.refresh()
 }
 
+/// Installs a newer GitHub release if there is one; the installer closes and restarts the app.
+async fn update(app: tauri::AppHandle) -> tauri_plugin_updater::Result<()> {
+    use tauri_plugin_updater::UpdaterExt;
+    if let Some(u) = app.updater()?.check().await? {
+        u.download_and_install(|_, _| {}, || {}).await?;
+    }
+    Ok(())
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     static TOLD_TRAY: AtomicBool = AtomicBool::new(false);
     tauri::Builder::default()
         // Second launch (e.g. Start menu while in tray) just brings the window back.
         .plugin(tauri_plugin_single_instance::init(|app, _, _| show_main(app)))
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             if let Err(e) = notify::register(app.handle()) {
                 eprintln!("toast registration failed: {e}");
             }
             app.manage(Core::start(app.handle().clone())?);
+            // ponytail: checks once at launch only (usually sign-in, so never mid-call); add a periodic check if users leave it running for weeks.
+            let h = app.handle().clone();
+            tauri::async_runtime::spawn(async move {
+                if let Err(e) = update(h).await {
+                    eprintln!("update check failed: {e}");
+                }
+            });
             // Launched by Windows at sign-in: stay in the tray, listening for calls. Otherwise show the window.
             if !std::env::args().any(|a| a == AUTOSTART_FLAG) {
                 show_main(app.handle());

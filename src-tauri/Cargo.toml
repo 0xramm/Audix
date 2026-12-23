@@ -1,6 +1,6 @@
 [package]
 name = "audix"
-version = "0.0.1"
+version = "0.0.2"
 description = "P2P voice + app audio over Tailscale"
 authors = ["you"]
 edition = "2024"
@@ -28,6 +28,7 @@ tauri-winrt-notification = "0.8.1"
 windows-registry = "0.101.0"
 tauri-plugin-single-instance = "2.5.5"
 nnnoiseless = { version = "0.5.2", default-features = false }
+tauri-plugin-updater = "2"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration
