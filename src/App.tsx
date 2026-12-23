@@ -6,7 +6,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import "./App.css";
 
 type Call = "idle" | "outgoing" | "incoming" | "active";
-type Snap = { call: Call; peer: string | null; sending: string | null; receiving: string | null; muted: boolean; deafened: boolean };
+type Snap = { call: Call; peer: string | null; sending: string | null; receiving: string | null; muted: boolean; deafened: boolean; peer_muted: boolean; peer_deafened: boolean };
 type AudioApp = { pid: number; name: string; playing: boolean };
 type Peer = { name: string; ip: string; os: string; owner: string; online: boolean; direct: boolean; relay: string };
 type TsStatus = { state: string; tailnet: string; me: Peer | null; peers: Peer[] };
@@ -234,7 +234,7 @@ export default function App() {
   const tab: Tab = TABS.includes(savedTab) ? savedTab : "call";
   const [peer, setPeer] = usePersist("peer-ip", "");
   const [manualIp, setManualIp] = useState("");
-  const [snap, setSnap] = useState<Snap>({ call: "idle", peer: null, sending: null, receiving: null, muted: false, deafened: false });
+  const [snap, setSnap] = useState<Snap>({ call: "idle", peer: null, sending: null, receiving: null, muted: false, deafened: false, peer_muted: false, peer_deafened: false });
   const [apps, setApps] = useState<AudioApp[]>([]);
   const [err, setErr] = useState("");
   const [ts, setTs] = useState<TsStatus | null>(null);
@@ -309,7 +309,10 @@ export default function App() {
     if (snap.call === "active") { setCallStart(Date.now()); lastRecv.current.at = Date.now(); }
     else setSilent(false);
   }, [snap.call]);
-  useEffect(() => { setSilent(snap.call === "active" && now - lastRecv.current.at > 4000); }, [now, snap.call]);
+  // A muted peer sends no voice on purpose: not a network problem. Restart the clock when they unmute.
+  const peerQuiet = snap.peer_muted || snap.peer_deafened;
+  useEffect(() => { lastRecv.current.at = Date.now(); }, [peerQuiet]);
+  useEffect(() => { setSilent(snap.call === "active" && !peerQuiet && now - lastRecv.current.at > 4000); }, [now, snap.call, peerQuiet]);
   useEffect(() => setPing(""), [peer]);
   // Latency for the status line: ping the chosen machine on selection and every 30 s while it is online.
   const [lat, setLat] = useState("");
@@ -388,7 +391,7 @@ export default function App() {
         <div className="window">
           <Waves mine={myLevel} theirs={peerLevel} muted={snap.muted || snap.deafened} mode={talking ? "live" : !callHere ? "off" : snap.call === "active" ? "live" : "ring"} />
           <span className={"win-label l" + ((callHere && snap.call === "active" && !snap.muted && !snap.deafened) || talking ? " live" : "")}>{talking ? <>Recording · <span className="num">{mmss(Math.max(0, Math.floor((now - talking) / 1000)))}</span></> : <>You{callHere ? (snap.deafened ? " · deafened" : snap.muted ? " · muted" : "") : ""}</>}</span>
-          <span className={"win-label r" + (callHere && snap.call === "active" ? " live" : "")}>{peer ? peerName : ""}</span>
+          <span className={"win-label r" + (callHere && snap.call === "active" && !peerQuiet ? " live" : "")}>{peer ? peerName : ""}{callHere && snap.call === "active" ? (snap.peer_deafened ? " · deafened" : snap.peer_muted ? " · muted" : "") : ""}</span>
         </div>
 
         {callHere && snap.call === "active" && stats && (
@@ -396,6 +399,7 @@ export default function App() {
             ↑ {fmt(stats.sent_voice)} <span className={silent ? "bad" : ""}>↓ {fmt(stats.recv_voice)}</span>
           </p>
         )}
+        {callHere && snap.call === "active" && peerQuiet && <p className="packets">{peerName} {snap.peer_deafened ? "deafened: they can't hear you and their mic is off" : "muted their mic"}.</p>}
         {silent && callHere && <p className="warn" role="alert">No audio is arriving from {peerName}. Windows Firewall is probably blocking Audix: allow it in Windows Security, or reinstall with the latest installer.</p>}
 
         <div className="stage-actions">

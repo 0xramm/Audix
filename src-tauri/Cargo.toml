@@ -1,6 +1,6 @@
 [package]
 name = "audix"
-version = "0.0.2"
+version = "0.0.3"
 description = "P2P voice + app audio over Tailscale"
 authors = ["you"]
 edition = "2024"

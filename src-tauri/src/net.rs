@@ -29,7 +29,14 @@ pub enum Ctrl {
     Chat { id: u64, text: String },
     ChatAck { id: u64 },
     /// Heartbeat during a call, so a crashed / sleeping / unplugged peer is noticed even while muted.
-    Alive,
+    /// Carries our mute state (also sent on every toggle), so the peer shows "muted" instead of "no audio".
+    /// Defaults keep 0.0.2's bare `{"t":"alive"}` parsing.
+    Alive {
+        #[serde(default)]
+        muted: bool,
+        #[serde(default)]
+        deafened: bool,
+    },
     /// Hold-to-talk: MSG packets with this id follow; MsgEnd means play it.
     MsgStart { id: u64 },
     MsgEnd { id: u64 },
@@ -125,6 +132,9 @@ struct State {
     receiving: Option<(SocketAddr, String)>,
     /// Recording a voice message: (target, stop flag, message id).
     ptt: Option<(SocketAddr, Arc<AtomicBool>, u64)>,
+    /// The call peer's mute / deafen state, from their Alive.
+    peer_muted: bool,
+    peer_deafened: bool,
 }
 
 /// Packet counters for the UI, to tell "nothing arrives" (firewall/network) from "arrives but ignored".
@@ -155,6 +165,8 @@ struct Snapshot {
     receiving: Option<String>,
     muted: bool,
     deafened: bool,
+    peer_muted: bool,
+    peer_deafened: bool,
 }
 
 pub struct Core {
@@ -232,6 +244,8 @@ impl Core {
             receiving: s.receiving.as_ref().map(|(from, name)| format!("{name} from {from}")),
             muted: self.muted.load(Ordering::Relaxed),
             deafened: self.player.deafened.load(Ordering::Relaxed),
+            peer_muted: s.peer_muted,
+            peer_deafened: s.peer_deafened,
         };
         let _ = self.app.emit("state", snap);
     }
@@ -360,13 +374,26 @@ impl Core {
 
     pub fn set_muted(&self, muted: bool) {
         self.muted.store(muted, Ordering::Relaxed);
-        self.refresh();
+        self.tell_peer();
+    }
+
+    fn alive(&self) -> Ctrl {
+        Ctrl::Alive { muted: self.muted.load(Ordering::Relaxed), deafened: self.player.deafened.load(Ordering::Relaxed) }
+    }
+
+    /// Sends our new mute state right away (the heartbeat repeats it, covering a lost packet) and updates the UI.
+    fn tell_peer(&self) {
+        let s = self.state.lock().unwrap();
+        if let (Call::Active, Some(peer)) = (s.call, s.peer) {
+            self.send_ctrl(peer, &self.alive());
+        }
+        self.emit(&s);
     }
 
     /// Silences all playback (voice, app stream, voice messages). The mic is muted too while deafened, like Discord.
     pub fn set_deafened(&self, on: bool) {
         self.player.deafened.store(on, Ordering::Relaxed);
-        self.refresh();
+        self.tell_peer();
     }
 
     /// Local playback volume, 1.0 = 100%.
@@ -459,6 +486,7 @@ impl Core {
         s.peer = None;
         self.muted.store(false, Ordering::Relaxed);
         self.player.deafened.store(false, Ordering::Relaxed);
+        (s.peer_muted, s.peer_deafened) = (false, false);
         self.player.voice.lock().unwrap().clear();
         self.emit(s);
     }
@@ -632,7 +660,7 @@ impl Core {
             std::thread::sleep(std::time::Duration::from_millis(HEARTBEAT_MS));
             let mut s = self.state.lock().unwrap();
             let (Call::Active, Some(peer)) = (s.call, s.peer) else { continue };
-            self.send_ctrl(peer, &Ctrl::Alive);
+            self.send_ctrl(peer, &self.alive());
             if now_ms().saturating_sub(self.last_heard.load(Ordering::Relaxed)) > HEARTBEAT_TIMEOUT_MS {
                 self.end_call(&mut s, End::Lost);
             }
@@ -693,6 +721,10 @@ impl Core {
                 self.go_active(&mut s, from);
             }
             Ctrl::Hangup if s.peer == Some(from) => self.end_call(&mut s, End::Peer),
+            Ctrl::Alive { muted, deafened } if s.peer == Some(from) && (s.peer_muted, s.peer_deafened) != (muted, deafened) => {
+                (s.peer_muted, s.peer_deafened) = (muted, deafened);
+                self.emit(&s);
+            }
             Ctrl::StreamStart { name } => {
                 s.receiving = Some((from, name));
                 last[APP as usize] = 0;
@@ -720,7 +752,15 @@ mod tests {
         assert_eq!(mmss(Duration::from_secs(0)), "0:00");
         assert_eq!(mmss(Duration::from_secs(252)), "4:12");
         assert_eq!(mmss(Duration::from_secs(3_725)), "1:02:05");
-        assert_eq!(serde_json::to_string(&Ctrl::Alive).unwrap(), r#"{"t":"alive"}"#);
+        // 0.0.2 sends a bare alive; it must still parse (as unmuted) both ways.
+        assert_eq!(serde_json::from_str::<Ctrl>(r#"{"t":"alive"}"#).unwrap(), Ctrl::Alive { muted: false, deafened: false });
+        let c = Ctrl::Alive { muted: true, deafened: false };
+        assert_eq!(serde_json::from_slice::<Ctrl>(&serde_json::to_vec(&c).unwrap()).unwrap(), c);
+        // and 0.0.2 (unit Alive) must still read the new one as a heartbeat, or it drops the call.
+        #[derive(Deserialize, Debug, PartialEq)]
+        #[serde(tag = "t", rename_all = "snake_case")]
+        enum Old { Alive }
+        assert_eq!(serde_json::from_slice::<Old>(&serde_json::to_vec(&c).unwrap()).unwrap(), Old::Alive);
     }
 
     #[test]
