@@ -86,6 +86,11 @@ fn set_muted(core: C, muted: bool) {
 }
 
 #[tauri::command]
+fn set_deafened(core: C, on: bool) {
+    core.set_deafened(on)
+}
+
+#[tauri::command]
 fn set_volume(core: C, stream: String, value: f32) -> Result<(), String> {
     core.set_volume(&stream, value)
 }
@@ -218,7 +223,7 @@ pub fn run() {
             }
         })
         .invoke_handler(tauri::generate_handler![
-            list_apps, tailscale_status, ping_peer, call, accept, hangup, stream_app, stop_stream, ptt_start, ptt_stop, set_muted, set_volume, list_devices, set_device, set_mic, set_privacy, set_autostart, popup_pending, popup_hide, show_window, open_github, stats, send_chat, refresh
+            list_apps, tailscale_status, ping_peer, call, accept, hangup, stream_app, stop_stream, ptt_start, ptt_stop, set_muted, set_deafened, set_volume, list_devices, set_device, set_mic, set_privacy, set_autostart, popup_pending, popup_hide, show_window, open_github, stats, send_chat, refresh
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

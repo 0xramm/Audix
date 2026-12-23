@@ -203,6 +203,8 @@ pub struct Player {
     /// Playback gains as f32 bits (1.0 = 100%).
     pub voice_gain: Arc<AtomicU32>,
     pub app_gain: Arc<AtomicU32>,
+    /// Deafened: everything plays as silence.
+    pub deafened: Arc<AtomicBool>,
     device: Arc<Mutex<Option<String>>>,
     reopen: Arc<AtomicBool>,
 }
@@ -215,6 +217,7 @@ impl Player {
             app: Arc::new(Mutex::new(Jitter::new(2))),
             voice_gain: Arc::new(AtomicU32::new(1f32.to_bits())),
             app_gain: Arc::new(AtomicU32::new(1f32.to_bits())),
+            deafened: Arc::default(),
             device: Arc::default(),
             reopen: Arc::default(),
         };
@@ -249,8 +252,9 @@ fn render(p: &Player) -> Res<()> {
     while !p.reopen.swap(false, Ordering::Relaxed) {
         let _ = event.wait_for_event(1000);
         let frames = client.get_available_space_in_frames()? as usize;
-        let vg = f32::from_bits(p.voice_gain.load(Ordering::Relaxed));
-        let ag = f32::from_bits(p.app_gain.load(Ordering::Relaxed));
+        let deaf = if p.deafened.load(Ordering::Relaxed) { 0.0 } else { 1.0 };
+        let vg = f32::from_bits(p.voice_gain.load(Ordering::Relaxed)) * deaf;
+        let ag = f32::from_bits(p.app_gain.load(Ordering::Relaxed)) * deaf;
         bytes.clear();
         {
             let (mut v, mut a, mut c) = (p.voice.lock().unwrap(), p.app.lock().unwrap(), p.clip.lock().unwrap());

@@ -6,7 +6,7 @@ import { getVersion } from "@tauri-apps/api/app";
 import "./App.css";
 
 type Call = "idle" | "outgoing" | "incoming" | "active";
-type Snap = { call: Call; peer: string | null; sending: string | null; receiving: string | null; muted: boolean };
+type Snap = { call: Call; peer: string | null; sending: string | null; receiving: string | null; muted: boolean; deafened: boolean };
 type AudioApp = { pid: number; name: string; playing: boolean };
 type Peer = { name: string; ip: string; os: string; owner: string; online: boolean; direct: boolean; relay: string };
 type TsStatus = { state: string; tailnet: string; me: Peer | null; peers: Peer[] };
@@ -36,6 +36,8 @@ const ICONS = {
   hangup: <path transform="rotate(135 12 12)" d={PHONE} />,
   mic: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3" /></>,
   micOff: <><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v3M3 3l18 18" /></>,
+  speaker: <><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14" /></>,
+  speakerOff: <><path d="M11 5 6 9H2v6h4l5 4V5z" /><path d="M23 9l-6 6M17 9l6 6" /></>,
   music: <><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></>,
   gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" /></>,
   refresh: <><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><path d="M21 3v5h-5" /></>,
@@ -232,7 +234,7 @@ export default function App() {
   const tab: Tab = TABS.includes(savedTab) ? savedTab : "call";
   const [peer, setPeer] = usePersist("peer-ip", "");
   const [manualIp, setManualIp] = useState("");
-  const [snap, setSnap] = useState<Snap>({ call: "idle", peer: null, sending: null, receiving: null, muted: false });
+  const [snap, setSnap] = useState<Snap>({ call: "idle", peer: null, sending: null, receiving: null, muted: false, deafened: false });
   const [apps, setApps] = useState<AudioApp[]>([]);
   const [err, setErr] = useState("");
   const [ts, setTs] = useState<TsStatus | null>(null);
@@ -384,8 +386,8 @@ export default function App() {
         {peer && <p className="pair">You <span aria-hidden="true">↔</span> {peerName}</p>}
 
         <div className="window">
-          <Waves mine={myLevel} theirs={peerLevel} muted={snap.muted} mode={talking ? "live" : !callHere ? "off" : snap.call === "active" ? "live" : "ring"} />
-          <span className={"win-label l" + ((callHere && snap.call === "active" && !snap.muted) || talking ? " live" : "")}>{talking ? <>Recording · <span className="num">{mmss(Math.max(0, Math.floor((now - talking) / 1000)))}</span></> : <>You{snap.muted && callHere ? " · muted" : ""}</>}</span>
+          <Waves mine={myLevel} theirs={peerLevel} muted={snap.muted || snap.deafened} mode={talking ? "live" : !callHere ? "off" : snap.call === "active" ? "live" : "ring"} />
+          <span className={"win-label l" + ((callHere && snap.call === "active" && !snap.muted && !snap.deafened) || talking ? " live" : "")}>{talking ? <>Recording · <span className="num">{mmss(Math.max(0, Math.floor((now - talking) / 1000)))}</span></> : <>You{callHere ? (snap.deafened ? " · deafened" : snap.muted ? " · muted" : "") : ""}</>}</span>
           <span className={"win-label r" + (callHere && snap.call === "active" ? " live" : "")}>{peer ? peerName : ""}</span>
         </div>
 
@@ -429,8 +431,11 @@ export default function App() {
           )}
           {callHere && snap.call === "active" && (
             <>
-              <button className={"btn glass" + (snap.muted ? " on" : "")} onClick={() => run("set_muted", { muted: !snap.muted })} aria-pressed={snap.muted}>
-                <Icon name={snap.muted ? "micOff" : "mic"} /> {snap.muted ? "Unmute" : "Mute"}
+              <button className={"btn glass icon" + (snap.muted || snap.deafened ? " on" : "")} onClick={() => run("set_muted", { muted: !snap.muted })} disabled={snap.deafened} aria-pressed={snap.muted || snap.deafened} aria-label={snap.muted ? "Unmute" : "Mute"} title={snap.muted ? "Unmute" : "Mute"}>
+                <Icon name={snap.muted || snap.deafened ? "micOff" : "mic"} />
+              </button>
+              <button className={"btn glass icon" + (snap.deafened ? " on" : "")} onClick={() => run("set_deafened", { on: !snap.deafened })} aria-pressed={snap.deafened} aria-label={snap.deafened ? "Undeafen" : "Deafen"} title={snap.deafened ? "Undeafen" : "Deafen"}>
+                <Icon name={snap.deafened ? "speakerOff" : "speaker"} />
               </button>
               <button className="btn danger" onClick={() => run("hangup")}><Icon name="hangup" /> Hang up</button>
             </>
@@ -589,9 +594,14 @@ export default function App() {
           <b>{nameOf(callIp)}</b>
           <span className={"timer" + (snap.call === "active" ? " num" : "")}>{callLabel}</span>
           {snap.call === "active" && (
-            <button className={"icon-btn sm on-panel" + (snap.muted ? " on" : "")} onClick={() => run("set_muted", { muted: !snap.muted })} aria-pressed={snap.muted} aria-label={snap.muted ? "Unmute" : "Mute"} title={snap.muted ? "Unmute" : "Mute"}>
-              <Icon name={snap.muted ? "micOff" : "mic"} size={15} />
-            </button>
+            <>
+              <button className={"icon-btn sm on-panel" + (snap.muted || snap.deafened ? " on" : "")} onClick={() => run("set_muted", { muted: !snap.muted })} disabled={snap.deafened} aria-pressed={snap.muted || snap.deafened} aria-label={snap.muted ? "Unmute" : "Mute"} title={snap.muted ? "Unmute" : "Mute"}>
+                <Icon name={snap.muted || snap.deafened ? "micOff" : "mic"} size={15} />
+              </button>
+              <button className={"icon-btn sm on-panel" + (snap.deafened ? " on" : "")} onClick={() => run("set_deafened", { on: !snap.deafened })} aria-pressed={snap.deafened} aria-label={snap.deafened ? "Undeafen" : "Deafen"} title={snap.deafened ? "Undeafen" : "Deafen"}>
+                <Icon name={snap.deafened ? "speakerOff" : "speaker"} size={15} />
+              </button>
+            </>
           )}
           <button className="btn glass sm" onClick={() => pick(callIp)}>Open</button>
           <button className="icon-btn sm danger" onClick={() => run("hangup")} aria-label={snap.call === "incoming" ? "Decline" : "Hang up"} title="Hang up"><Icon name="hangup" size={15} /></button>

@@ -154,6 +154,7 @@ struct Snapshot {
     sending: Option<String>,
     receiving: Option<String>,
     muted: bool,
+    deafened: bool,
 }
 
 pub struct Core {
@@ -230,6 +231,7 @@ impl Core {
             sending: s.sending.as_ref().map(|(to, _, name)| format!("{name} → {to}")),
             receiving: s.receiving.as_ref().map(|(from, name)| format!("{name} from {from}")),
             muted: self.muted.load(Ordering::Relaxed),
+            deafened: self.player.deafened.load(Ordering::Relaxed),
         };
         let _ = self.app.emit("state", snap);
     }
@@ -361,6 +363,12 @@ impl Core {
         self.refresh();
     }
 
+    /// Silences all playback (voice, app stream, voice messages). The mic is muted too while deafened, like Discord.
+    pub fn set_deafened(&self, on: bool) {
+        self.player.deafened.store(on, Ordering::Relaxed);
+        self.refresh();
+    }
+
     /// Local playback volume, 1.0 = 100%.
     pub fn set_volume(&self, stream: &str, value: f32) -> Result<(), String> {
         let gain = match stream {
@@ -450,6 +458,7 @@ impl Core {
         s.call = Call::Idle;
         s.peer = None;
         self.muted.store(false, Ordering::Relaxed);
+        self.player.deafened.store(false, Ordering::Relaxed);
         self.player.voice.lock().unwrap().clear();
         self.emit(s);
     }
@@ -460,6 +469,7 @@ impl Core {
         let sock = self.sock.try_clone().expect("socket clone");
         let app = self.app.clone();
         let muted = self.muted.clone();
+        let deafened = self.player.deafened.clone();
         let mic = self.mic.clone();
         // A voice message numbers its own frames from 0; live streams keep one counter across restarts.
         let seq = if kind == MSG { Arc::new(AtomicU16::new(0)) } else { self.seq[kind as usize].clone() };
@@ -482,7 +492,7 @@ impl Core {
             let mut denoiser = Denoiser::new();
             let mut buf = Vec::new();
             let r = audio::capture(&src, ch, stop, |frame| {
-                if kind == VOICE && muted.load(Ordering::Relaxed) {
+                if kind == VOICE && (muted.load(Ordering::Relaxed) || deafened.load(Ordering::Relaxed)) {
                     return; // peer's jitter buffer runs dry and plays silence
                 }
                 if kind == MSG {
